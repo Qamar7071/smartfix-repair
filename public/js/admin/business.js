@@ -6,7 +6,8 @@ import { statusPill, ACTIVE } from '../data.js';
 import { emptyHTML, deviceName } from '../components.js';
 import { lineChart, hbars } from '../charts.js';
 import { setHeader } from '../shell.js';
-import { S, lowStock, monthlySeries } from './state.js';
+import { S, lowStock, monthlySeries, technicians } from './state.js';
+import { loadDemoData, removeDemoData } from './demo.js';
 
 const go = (h) => { location.hash = h; };
 const callable = (name) => httpsCallable(functions, name);
@@ -338,7 +339,26 @@ export function settings() {
     <div class="field"><label for="s-rate">Default labour rate / hour</label><input class="input" id="s-rate" type="number" min="0" step="50" value="${st.labourRate}"></div>
     <div class="field"><label for="s-low">Default low-stock level</label><input class="input" id="s-low" type="number" min="0" step="1" value="${st.lowStockDefault}"></div>
     <div class="field full"><label for="s-terms">Invoice footer / warranty terms</label><textarea class="textarea" id="s-terms" maxlength="1000">${esc(st.terms || '')}</textarea></div>
-  </div><div class="row" style="justify-content:flex-end;margin-top:20px"><button class="btn">Save settings</button></div></form>`;
+  </div><div class="row" style="justify-content:flex-end;margin-top:20px"><button class="btn">Save settings</button></div></form>
+  <div class="card" style="max-width:760px;margin-top:20px"><div class="card-head"><h3>Demo data</h3><span class="sub">For trying the system or showing it to someone</span></div>
+    <p class="muted" style="font-size:15px">Adds ${S.inventory.some((p) => p.demo) ? 'another set of ' : ''}26 sample spare parts, about 80 fake repair orders (done this month and over the last five months), invoices, payments and monthly expenses. Every demo record is marked, so “Remove demo data” deletes only these — never your real customers, repairs or stock.</p>
+    <div class="row" style="margin-top:16px"><button class="btn" id="demoLoad">${icon('sparkle')}Load demo data</button><button class="btn btn-danger" id="demoRemove">${icon('trash')}Remove demo data</button><span class="t-small muted" id="demoMsg"></span></div></div>`;
+  $('#demoLoad').addEventListener('click', async (e) => {
+    if (!(await confirmDialog({ title: 'Load demo data?', message: 'Sample parts, fake repair orders, payments and expenses will be added to this Firebase project. You can remove them later with one click.', confirm: 'Load demo data' }))) return;
+    busy(e.target, async () => {
+      try {
+        const res = await loadDemoData({ technicians: technicians().filter((t) => t.role === 'technician'), onProgress: (t) => { $('#demoMsg').textContent = t; } });
+        $('#demoMsg').textContent = ''; toast(`Added ${res.parts} parts and ${res.repairs} repair orders`);
+      } catch (x) { $('#demoMsg').textContent = ''; fail(x); }
+    });
+  });
+  $('#demoRemove').addEventListener('click', async (e) => {
+    if (!(await confirmDialog({ title: 'Remove demo data?', message: 'Deletes every demo part, repair, invoice, payment and expense. Your real records stay.', confirm: 'Remove demo data', danger: true }))) return;
+    busy(e.target, async () => {
+      try { const n = await removeDemoData({ onProgress: (t) => { $('#demoMsg').textContent = t; } }); $('#demoMsg').textContent = ''; toast(n ? `Removed ${n} demo records` : 'No demo data found'); }
+      catch (x) { $('#demoMsg').textContent = ''; fail(x); }
+    });
+  });
   $('#sf').addEventListener('submit', (e) => {
     e.preventDefault();
     const data = { shopName: $('#s-name').value.trim() || 'SmartFix', address: $('#s-address').value.trim(), phone: $('#s-phone').value.trim(), email: $('#s-email').value.trim(), currency: $('#s-currency').value, taxRate: Number($('#s-tax').value) || 0, labourRate: Number($('#s-rate').value) || 0, lowStockDefault: Math.round(Number($('#s-low').value) || 0), terms: $('#s-terms').value.trim(), updatedAt: serverTimestamp() };

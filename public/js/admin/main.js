@@ -43,7 +43,7 @@ const NEEDS = {
   dashboard: ['repairs', 'customers', 'inventory', 'payments', 'expenses', 'bookings'],
   repairs: ['repairs', 'staff'], repair: ['repairs', 'inventory', 'staff', 'customers', 'payments', 'invoices'], new: ['customers', 'staff', 'inventory'],
   bookings: ['bookings'], customers: ['customers', 'repairs'], customer: ['customers', 'repairs', 'payments'],
-  inventory: ['inventory'], finance: ['payments', 'expenses', 'repairs'], invoices: ['invoices'], team: ['staff'], settings: [],
+  inventory: ['inventory'], finance: ['payments', 'expenses', 'repairs'], invoices: ['invoices'], team: ['staff'], settings: ['inventory', 'staff'],
 };
 function routeFn(name, fn) {
   return (arg) => {
