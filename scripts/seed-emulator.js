@@ -8,11 +8,17 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 
+// `npm run seed` (with emulators already running) passes --local: use the default emulator ports.
+if (process.argv.includes('--local')) {
+  process.env.FIRESTORE_EMULATOR_HOST ||= '127.0.0.1:8080';
+  process.env.FIREBASE_AUTH_EMULATOR_HOST ||= '127.0.0.1:9099';
+  process.env.FIREBASE_STORAGE_EMULATOR_HOST ||= '127.0.0.1:9199';
+}
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
   console.error('Refusing to seed: emulator environment variables are not set.');
   process.exit(1);
 }
-const projectId = process.env.GCLOUD_PROJECT || 'demo-smartfix';
+const projectId = process.env.GCLOUD_PROJECT && process.env.GCLOUD_PROJECT.startsWith('demo-') ? process.env.GCLOUD_PROJECT : 'demo-smartfix';
 const bucketName = `${projectId}.appspot.com`;
 initializeApp({ projectId, storageBucket: bucketName });
 const auth = getAuth(); const db = getFirestore(); const bucket = getStorage().bucket();

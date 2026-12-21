@@ -16,7 +16,7 @@ const bad = (name, e) => { failures++; const msg = String(e.message || e).split(
 let stepNo = 0;
 async function step(name, fn) { stepNo++; try { await fn(); ok(name); } catch (e) { if (SHOTS && typeof admin !== 'undefined') await admin.page.screenshot({ path: `${SHOTS}/fail-${stepNo}.png` }).catch(() => {}); bad(name, e); } }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const photoPath = '/tmp/e2e-photo.jpg';
 await sharp('public/img/cracked-screen-800.webp').jpeg().toFile(photoPath);
 

@@ -21,16 +21,28 @@ Marking a repair **Done** deducts its parts from inventory automatically.
 - `index.html` — landing page · `book.html` — book a repair · `track.html` — public tracking by Repair ID
 - `login.html` — sign in / sign up / reset · `portal.html` — customer portal · `admin.html` — shop console · `invoice.html` — printable invoice
 
-## Run locally (Firebase Emulator — no real project needed)
-Requires Node 20+ and Java 11+.
+## Run locally with Firebase (no Firebase account needed)
+Uses the official Firebase Emulator Suite: Auth, Firestore, Storage and Functions all run on your computer.
+
+**One-time setup (Windows / Mac / Linux):**
+1. Install **Node.js 20+** — https://nodejs.org
+2. Install **Java 21 (JDK)** — https://adoptium.net (needed by the Firestore emulator)
+3. In a terminal:
+   ```bash
+   git clone https://github.com/Qamar7071/smartfix-repair.git
+   cd smartfix-repair
+   npm install
+   ```
+
+**Every time:**
 ```bash
-npm install
-cd functions && npm install && cd ..
-npm run emulators          # terminal 1 — site at http://127.0.0.1:5000
-npm run seed               # terminal 2 — demo data (wipes the emulator)
-npm run test:e2e           # optional — 21 end-to-end workflow tests (needs Playwright)
+npm start
 ```
-Demo logins (password `Demo@12345`): `admin@smartfix.test`, `tech@smartfix.test`, `ayesha@example.com`.
+Then open **http://localhost:5000** (website) and **http://localhost:4000** (Firebase UI: users, data, photos).
+Logins (password `Demo@12345`): `admin@smartfix.test` (shopkeeper), `tech@smartfix.test`, `ayesha@example.com` (customer).
+Demo data is reset each time `npm start` runs. Stop with Ctrl+C.
+
+Tests (optional): `npx playwright install chromium` once, then with `npm start` running: `npm run test:e2e`.
 
 ## Deploy to your Firebase project
 1. Create a project, enable **Email/Password** auth, **Firestore** and **Storage**.
