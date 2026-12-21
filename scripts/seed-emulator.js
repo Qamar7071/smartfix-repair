@@ -67,6 +67,29 @@ const parts = [
   ['backglass-13', 'iPhone 13 back glass', 'BCK-IP13', 'Back glass', 'iPhone 13', 7, 2, 1800, 4500],
   ['speaker-a54', 'Galaxy A54 loudspeaker', 'SPK-A54', 'Speaker', 'Galaxy A54', 3, 2, 700, 2200],
   ['adhesive', 'Display adhesive kit', 'CON-ADH', 'Consumables', 'Various', 40, 10, 150, 400],
+  ['iphone14-oled', 'iPhone 14 OLED display', 'DSP-IP14', 'Display', 'iPhone 14', 3, 2, 34000, 45000],
+  ['iphonex-oled', 'iPhone X OLED display', 'DSP-IPX', 'Display', 'iPhone X / XS', 5, 2, 12500, 18500],
+  ['a52-amoled', 'Galaxy A52 AMOLED display', 'DSP-A52', 'Display', 'Galaxy A52 / A52s', 4, 2, 9000, 13500],
+  ['a14-lcd', 'Galaxy A14 LCD display', 'DSP-A14', 'Display', 'Galaxy A14', 6, 2, 3800, 6500],
+  ['rn12-amoled', 'Redmi Note 12 AMOLED display', 'DSP-RN12', 'Display', 'Redmi Note 12', 3, 2, 7200, 11000],
+  ['hot30-lcd', 'Infinix Hot 30 LCD display', 'DSP-HOT30', 'Display', 'Infinix Hot 30', 8, 3, 2600, 4800],
+  ['spark10-lcd', 'Tecno Spark 10 LCD display', 'DSP-SPK10', 'Display', 'Tecno Spark 10', 7, 3, 2400, 4500],
+  ['oppo-a57-lcd', 'Oppo A57 LCD display', 'DSP-A57', 'Display', 'Oppo A57', 2, 3, 3100, 5500],
+  ['iphone-bat-11', 'iPhone 11 battery', 'BAT-IP11', 'Battery', 'iPhone 11', 8, 3, 3200, 5800],
+  ['iphone-bat-x', 'iPhone X battery', 'BAT-IPX', 'Battery', 'iPhone X', 4, 2, 2600, 4800],
+  ['sam-bat-a52', 'Galaxy A52 battery', 'BAT-A52', 'Battery', 'Galaxy A52', 5, 2, 2200, 4200],
+  ['xiaomi-bat-bn5d', 'Redmi Note 11 battery (BN5D)', 'BAT-BN5D', 'Battery', 'Redmi Note 11', 6, 2, 1900, 3800],
+  ['infinix-bat', 'Infinix Hot series battery', 'BAT-INFX', 'Battery', 'Infinix Hot 20 / 30', 9, 3, 1500, 3200],
+  ['typec-port-sam', 'Samsung A-series charging board', 'CHG-SAMA', 'Charging port', 'Galaxy A14 / A24 / A34', 10, 4, 650, 1800],
+  ['lightning-flex', 'iPhone charging flex (Lightning)', 'CHG-LTN', 'Charging port', 'iPhone 11 / 12 / 13', 6, 3, 1400, 3500],
+  ['ip-cam-11', 'iPhone 11 rear camera module', 'CAM-IP11', 'Camera', 'iPhone 11', 2, 1, 6500, 10500],
+  ['cam-lens-glass', 'Rear camera lens glass', 'CAM-LENS', 'Camera', 'Various', 25, 8, 150, 800],
+  ['backglass-11', 'iPhone 11 back glass', 'BCK-IP11', 'Back glass', 'iPhone 11', 4, 2, 1500, 3800],
+  ['earpiece-ip', 'iPhone earpiece speaker', 'SPK-EAR', 'Speaker', 'iPhone 11 / 12', 5, 2, 900, 2500],
+  ['mic-flex', 'Bottom microphone flex', 'MIC-FLX', 'Microphone', 'Various', 7, 3, 600, 1800],
+  ['power-flex', 'Power / volume button flex', 'FLX-PWR', 'IC / Chip', 'Various', 6, 3, 700, 2000],
+  ['charging-ic', 'Charging IC (Tristar / PMIC)', 'IC-CHG', 'IC / Chip', 'Various', 4, 2, 1200, 4500],
+  ['tempered-glass', 'Tempered glass protector', 'ACC-TG', 'Consumables', 'Various', 60, 20, 80, 350],
 ];
 const inv = {};
 for (const [id, name, sku, category, compatible, qty, minQty, purchasePrice, sellingPrice] of parts) {
@@ -151,6 +174,64 @@ await repair({ code: 'SR-QH4M-2NVT', c: 'zain', tech: tech2, device: { brand: 'A
 await repair({ code: 'SR-YB7S-4KRC', c: 'fatima', tech: tech1, device: { brand: 'Apple', model: 'iPhone 13', color: 'Midnight', imei: '' }, issue: 'Rear camera blurry.', problems: [P('Camera module faulty', 'moderate', 'Autofocus stuck.')], parts: [line('ip-cam-13')], hours: 1, stage: 'inspection', startDaysAgo: 30, rejected: true });
 await repair({ code: 'SR-CP8D-6FHW', c: 'omar', tech: tech2, device: { brand: 'Google', model: 'Pixel 7', color: 'Snow', imei: '' }, issue: 'USB-C port loose.', problems: [P('Charging flex worn', 'moderate', '')], parts: [line('usbc-port')], hours: 1, stage: 'delivered', startDaysAgo: 18 });
 await repair({ code: 'SR-MT2K-8QWE', c: 'ayesha', tech: tech1, device: { brand: 'Apple', model: 'iPhone 13', color: 'Starlight', imei: '' }, issue: 'Display replacement for family member.', problems: [P('Cracked display', 'critical', '')], parts: [line('iphone13-oled')], hours: 1.5, stage: 'delivered', startDaysAgo: 55 });
+
+
+// ---------- Extra demo repairs (fake data for the demo only) ----------
+// Many repairs marked Done/Delivered this month, plus a steady flow in past months,
+// so the dashboard, monthly report and charts look like a busy shop.
+const FIRST = ['Ali', 'Ahmed', 'Bilal', 'Danish', 'Faisal', 'Hassan', 'Imran', 'Junaid', 'Kashif', 'Mudassir', 'Nadeem', 'Owais', 'Rizwan', 'Saad', 'Tahir', 'Usama', 'Waqas', 'Yasir', 'Zubair', 'Amna', 'Bushra', 'Iqra', 'Mahnoor', 'Nimra', 'Sadia', 'Zara'];
+const LAST = ['Khan', 'Ahmed', 'Raza', 'Hussain', 'Malik', 'Butt', 'Qureshi', 'Shah', 'Abbasi', 'Chaudhry', 'Mirza', 'Sheikh'];
+const JOBS = [
+  [{ brand: 'Apple', model: 'iPhone 11', color: 'Black' }, 'Screen cracked', [P('Cracked LCD', 'critical', 'Display glass and LCD broken.')], ['iphone11-lcd', 'adhesive'], 1],
+  [{ brand: 'Apple', model: 'iPhone 11', color: 'White' }, 'Battery drains quickly', [P('Battery degraded', 'moderate', 'Battery health below 80%.')], ['iphone-bat-11'], 0.75],
+  [{ brand: 'Apple', model: 'iPhone X', color: 'Space Grey' }, 'Green lines on screen', [P('Display panel damaged', 'critical', 'OLED panel faulty.')], ['iphonex-oled', 'adhesive'], 1.5],
+  [{ brand: 'Apple', model: 'iPhone 13', color: 'Blue' }, 'Phone not charging', [P('Charging flex faulty', 'moderate', 'Lightning flex worn out.')], ['lightning-flex'], 1],
+  [{ brand: 'Apple', model: 'iPhone 14', color: 'Purple' }, 'Dropped, screen black', [P('Display damaged', 'critical', 'OLED not lighting up.')], ['iphone14-oled', 'adhesive'], 1.5],
+  [{ brand: 'Samsung', model: 'Galaxy A52', color: 'Awesome Blue' }, 'Screen broken', [P('Cracked AMOLED', 'critical', 'Touch partially dead.')], ['a52-amoled', 'adhesive'], 1.25],
+  [{ brand: 'Samsung', model: 'Galaxy A14', color: 'Black' }, 'Screen cracked', [P('Cracked LCD', 'moderate', '')], ['a14-lcd'], 1],
+  [{ brand: 'Samsung', model: 'Galaxy A34', color: 'Lime' }, 'Not charging', [P('Charging port faulty', 'moderate', 'Port loose.')], ['typec-port-sam'], 0.75],
+  [{ brand: 'Samsung', model: 'Galaxy A52', color: 'White' }, 'Battery swelling', [P('Battery swollen', 'critical', 'Back cover lifting; battery replaced for safety.')], ['sam-bat-a52'], 1],
+  [{ brand: 'Xiaomi', model: 'Redmi Note 12', color: 'Ice Blue' }, 'Screen cracked', [P('Cracked AMOLED', 'critical', '')], ['rn12-amoled', 'adhesive'], 1.25],
+  [{ brand: 'Xiaomi', model: 'Redmi Note 11', color: 'Graphite' }, 'Battery drains fast', [P('Battery degraded', 'moderate', '')], ['xiaomi-bat-bn5d'], 0.75],
+  [{ brand: 'Infinix', model: 'Hot 30', color: 'Black' }, 'Screen broken', [P('Cracked LCD', 'moderate', '')], ['hot30-lcd', 'tempered-glass'], 0.75],
+  [{ brand: 'Infinix', model: 'Hot 20', color: 'Blue' }, 'Battery weak', [P('Battery degraded', 'moderate', '')], ['infinix-bat'], 0.5],
+  [{ brand: 'Tecno', model: 'Spark 10', color: 'Black' }, 'Touch not working', [P('Display / touch faulty', 'moderate', '')], ['spark10-lcd'], 0.75],
+  [{ brand: 'Oppo', model: 'A57', color: 'Green' }, 'Screen lines', [P('LCD damaged', 'moderate', '')], ['oppo-a57-lcd'], 0.75],
+  [{ brand: 'Apple', model: 'iPhone 11', color: 'Red' }, 'Camera blurry', [P('Rear lens cracked', 'minor', 'Lens glass replaced.')], ['cam-lens-glass'], 0.5],
+  [{ brand: 'Apple', model: 'iPhone 12', color: 'Green' }, 'Caller cannot be heard', [P('Earpiece speaker faulty', 'moderate', '')], ['earpiece-ip'], 0.75],
+  [{ brand: 'Samsung', model: 'Galaxy A14', color: 'Silver' }, 'Mic not working', [P('Microphone faulty', 'moderate', '')], ['mic-flex'], 0.75],
+  [{ brand: 'Apple', model: 'iPhone 11', color: 'Purple' }, 'Back glass cracked', [P('Back glass shattered', 'minor', '')], ['backglass-11'], 1.5],
+  [{ brand: 'Apple', model: 'iPhone X', color: 'Silver' }, 'No charging, board fault', [P('Charging IC failure', 'critical', 'Board-level IC replacement.')], ['charging-ic'], 2],
+];
+let seq = 0;
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+function extraCustomer() {
+  const name = `${rnd(FIRST)} ${rnd(LAST)}`;
+  const id = `walkin-demo-${++seq}`;
+  customers[id] = { id, uid: null, name, phone: `+92 3${10 + (seq % 40)} ${String(1000000 + seq * 7919).slice(0, 7)}`, email: '', address: 'Islamabad', source: 'shop', createdAt: ago(200) };
+  return id;
+}
+const codeOf = () => { const A = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 8; i++) s += A[Math.floor(Math.random() * A.length)]; return `SR-${s.slice(0, 4)}-${s.slice(4)}`; };
+async function extraRepair(startDaysAgo, stage) {
+  const [device, issue, problems, partIds, hours] = rnd(JOBS);
+  const c = extraCustomer();
+  const { id, ...data } = customers[c];
+  await db.doc(`customers/${id}`).set(data);
+  return repair({ code: codeOf(), c, tech: Math.random() < 0.5 ? tech1 : tech2, device, issue, problems, parts: partIds.map((p) => line(p)), hours, stage, startDaysAgo, paid: Math.random() < 0.85 ? 'full' : 'part' });
+}
+const today = new Date().getDate();
+// This month: repairs done every day or two
+for (let d = today - 1; d >= 3; d -= 1) {
+  await extraRepair(d + 2.6, Math.random() < 0.7 ? 'delivered' : 'completed');
+  if (d % 3 === 0) await extraRepair(d + 2.6, 'delivered');
+}
+// Past six months: 9–14 repairs each
+for (let m = 1; m <= 6; m++) {
+  const count = 9 + Math.floor(Math.random() * 6);
+  for (let i = 0; i < count; i++) await extraRepair(today + (m - 1) * 30 + 3 + Math.random() * 25, 'delivered');
+}
+// A few in progress right now
+for (const st of ['inspection', 'estimate_sent', 'in_progress', 'in_progress']) await extraRepair(st === 'inspection' ? 0.3 : 1.5, st);
 
 // Operating expenses for the last 7 months
 for (let m = 0; m < 7; m++) {

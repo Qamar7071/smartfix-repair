@@ -261,7 +261,7 @@ function monthlyReportHTML() {
   const [y, mo] = reportMonth.split('-').map(Number);
   const from = new Date(y, mo - 1, 1); const to = new Date(y, mo, 1);
   const inM = (t) => { const d = toDate(t); return d && d >= from && d < to; };
-  const done = S.repairs.filter((r) => inM(r.completedAt));
+  const done = S.repairs.filter((r) => inM(r.completedAt)).sort((a, b) => toDate(b.completedAt) - toDate(a.completedAt));
   const received = S.repairs.filter((r) => inM(r.createdAt));
   const revenue = S.payments.filter((p) => inM(p.receivedAt)).reduce((s, p) => s + p.amount, 0);
   const exps = S.expenses.filter((e) => inM(e.date));
