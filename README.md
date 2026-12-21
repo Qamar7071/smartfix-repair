@@ -38,6 +38,7 @@ Uses the official Firebase Emulator Suite: Auth, Firestore, Storage and Function
 ```bash
 npm start
 ```
+On Windows you can instead double-click **`start-windows.bat`**: it checks Node and Java, installs packages the first time, starts everything and opens the browser.
 Then open **http://localhost:5000** (website) and **http://localhost:4000** (Firebase UI: users, data, photos).
 Logins (password `Demo@12345`): `admin@smartfix.test` (shopkeeper), `tech@smartfix.test`, `ayesha@example.com` (customer).
 Demo data is reset each time `npm start` runs. Stop with Ctrl+C.
