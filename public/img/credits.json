@@ -1,0 +1,62 @@
+[
+ {
+  "name": "soldering-board",
+  "ratio": 1.5,
+  "source": "https://www.pexels.com/photo/3531812/"
+ },
+ {
+  "name": "circuit-macro",
+  "ratio": 1.5121,
+  "source": "https://www.pexels.com/photo/1448561/"
+ },
+ {
+  "name": "lab-bench",
+  "ratio": 1.4998,
+  "source": "https://www.pexels.com/photo/132700/"
+ },
+ {
+  "name": "charging-port",
+  "ratio": 1.5,
+  "source": "https://www.pexels.com/photo/56904/"
+ },
+ {
+  "name": "hero-internals",
+  "ratio": 1.3694,
+  "source": "https://www.pexels.com/photo/719399/"
+ },
+ {
+  "name": "cracked-screen",
+  "ratio": 1.6184,
+  "source": "https://www.pexels.com/photo/1388947/"
+ },
+ {
+  "name": "soldering-dark",
+  "ratio": 1.5,
+  "source": "https://www.pexels.com/photo/2628105/"
+ },
+ {
+  "name": "technician",
+  "ratio": 1.4998,
+  "source": "https://www.pexels.com/photo/2136243/"
+ },
+ {
+  "name": "phone-blue",
+  "ratio": 1.5,
+  "source": "https://www.pexels.com/photo/347696/"
+ },
+ {
+  "name": "phone-silver",
+  "ratio": 1.5,
+  "source": "https://www.pexels.com/photo/1130643/"
+ },
+ {
+  "name": "delivered-box",
+  "ratio": 1.7399,
+  "source": "https://www.pexels.com/photo/236132/"
+ },
+ {
+  "name": "phone-dark",
+  "ratio": 0.6667,
+  "source": "https://www.pexels.com/photo/2290865/"
+ }
+]

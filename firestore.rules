@@ -1,0 +1,149 @@
+rules_version = '2';
+
+// SmartFix — Firestore security rules
+// Roles live in users/{uid}.role and can only be set by an admin (or the
+// Admin SDK in Cloud Functions / scripts). Self-registration is always "customer".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function role() { return hasProfile() ? me().role : 'none'; }
+    function isAdmin() { return role() == 'admin'; }
+    function isTech() { return role() == 'technician'; }
+    function isStaff() { return role() in ['admin', 'technician']; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function onlyChanged(keys) { return changed().hasOnly(keys); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function appendedOne() {
+      return request.resource.data.timeline.size() == resource.data.timeline.size() + 1;
+    }
+    function lastStage() {
+      return request.resource.data.timeline[request.resource.data.timeline.size() - 1].stage;
+    }
+
+    // ---------- users (auth profiles) ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      // Self-registration: role must be "customer".
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'customer'
+        && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'role', 'createdAt'])
+        && str(request.resource.data.name, 120);
+      // Users may edit their own contact details but never their role.
+      allow update: if (signedIn() && request.auth.uid == uid && onlyChanged(['name', 'phone']))
+        || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ---------- customers (business records) ----------
+    match /customers/{cid} {
+      allow read: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isStaff()
+        || (signedIn() && cid == request.auth.uid && request.resource.data.uid == request.auth.uid
+            && request.resource.data.source == 'self');
+      allow update: if isStaff()
+        || (signedIn() && resource.data.uid == request.auth.uid && onlyChanged(['name', 'phone', 'address']));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- devices ----------
+    match /devices/{id} {
+      allow read: if isStaff() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if isStaff()
+        || (signedIn() && request.resource.data.customerUid == request.auth.uid
+            && request.resource.data.keys().hasOnly(['customerUid', 'customerId', 'brand', 'model', 'imei', 'color', 'createdAt'])
+            && str(request.resource.data.brand, 60) && str(request.resource.data.model, 80));
+      allow update, delete: if isStaff();
+    }
+
+    // ---------- repairs ----------
+    match /repairs/{id} {
+      allow read: if isStaff() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow create, delete: if isAdmin();
+
+      // Admin: full edit. Technician: only progress/notes/photos on repairs assigned to them.
+      allow update: if isAdmin()
+        || (isTech() && resource.data.technicianId == request.auth.uid
+            && onlyChanged(['status', 'timeline', 'updatedAt', 'images', 'problems', 'techNotes', 'estimateSentAt'])
+            && request.resource.data.status in ['inspection', 'estimate_sent', 'awaiting_approval', 'in_progress'])
+        || customerOpensEstimate()
+        || customerDecides();
+
+      // Customer opening a sent estimate moves it to "awaiting approval".
+      function customerOpensEstimate() {
+        return signedIn() && resource.data.customerUid == request.auth.uid
+          && resource.data.status == 'estimate_sent'
+          && request.resource.data.status == 'awaiting_approval'
+          && onlyChanged(['status', 'timeline', 'updatedAt'])
+          && appendedOne() && lastStage() == 'awaiting_approval';
+      }
+      // Customer approving (-> in_progress) or declining (-> rejected) the estimate.
+      function customerDecides() {
+        return signedIn() && resource.data.customerUid == request.auth.uid
+          && resource.data.status in ['estimate_sent', 'awaiting_approval']
+          && ((request.resource.data.status == 'in_progress' && request.resource.data.approval.decision == 'approved')
+              || (request.resource.data.status == 'rejected' && request.resource.data.approval.decision == 'rejected'))
+          && onlyChanged(['status', 'approval', 'timeline', 'updatedAt'])
+          && appendedOne() && lastStage() == request.resource.data.status
+          && str(request.resource.data.approval.note, 500);
+      }
+    }
+
+    // ---------- public tracking mirror ----------
+    // Anyone who knows a Repair ID can read its status; nobody can list them.
+    match /tracking/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isTech() && get(/databases/$(database)/documents/repairs/$(resource.data.repairId)).data.technicianId == request.auth.uid)
+        || (signedIn() && resource.data.ownerUid == request.auth.uid
+            && onlyChanged(['status', 'timeline', 'updatedAt'])
+            && request.resource.data.status in ['awaiting_approval', 'in_progress', 'rejected']);
+    }
+
+    // ---------- bookings (repair requests from customers) ----------
+    match /bookings/{id} {
+      allow read: if isStaff() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && str(request.resource.data.issue, 2000) && str(request.resource.data.brand, 60) && str(request.resource.data.model, 80);
+      allow update: if isStaff()
+        || (signedIn() && resource.data.customerUid == request.auth.uid && resource.data.status == 'pending'
+            && request.resource.data.status == 'cancelled' && onlyChanged(['status', 'updatedAt']));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- inventory ----------
+    // Warehouse stock is visible to the shop admin only.
+    match /inventory/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // ---------- finance ----------
+    match /payments/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if isAdmin() && request.resource.data.amount is number && request.resource.data.amount > 0;
+      allow update, delete: if isAdmin();
+    }
+    match /invoices/{id} {
+      allow read: if isStaff() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+    match /expenses/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /counters/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // ---------- shop settings ----------
+    match /settings/{id} {
+      allow read: if true;   // name, address, phone shown on the site and invoices
+      allow write: if isAdmin();
+    }
+  }
+}

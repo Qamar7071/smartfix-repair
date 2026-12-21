@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Book a Repair — SmartFix</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    body { background: var(--grey-1); }
+    .book { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; max-width: 1080px; margin: 0 auto; padding: 48px var(--gutter) 96px; align-items: start; }
+    @media (max-width: 920px) { .book { grid-template-columns: 1fr; } .book aside { order: -1; } }
+    .book h1 { font-size: clamp(36px, 5vw, 56px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip { position: relative; }
+    .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .chip span { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--grey-3); font-size: 15px; transition: all .2s; }
+    .chip span .icon { width: 18px; height: 18px; color: var(--ink-3); }
+    .chip input:checked + span { box-shadow: inset 0 0 0 2px var(--blue); background: var(--blue-tint); color: var(--blue); }
+    .chip input:checked + span .icon { color: var(--blue); }
+    .chip input:focus-visible + span { outline: 3px solid rgba(0,113,227,.4); }
+    .step-title { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 600; margin-bottom: 16px; }
+    .step-title .n { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 14px; display: grid; place-items: center; }
+    .side-photo { border-radius: 22px; overflow: hidden; position: sticky; top: 72px; background: #000; color: #fff; }
+    .side-photo img { width: 100%; aspect-ratio: 1.1; object-fit: cover; }
+    .side-photo .p { padding: 22px 24px 26px; }
+    .side-photo ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; font-size: 15px; color: #d2d2d7; }
+    .side-photo li { display: flex; gap: 10px; align-items: center; }
+    .side-photo li .icon { color: #30d158; width: 18px; height: 18px; }
+    .done { text-align: center; padding: 40px 10px; }
+    .done .big-check { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 20px; background: var(--good-tint); color: var(--good); display: grid; place-items: center; animation: pop .7s var(--ease-out); }
+    .done .big-check .icon { width: 42px; height: 42px; stroke-width: 2.2; }
+    @keyframes pop { from { transform: scale(.4); opacity: 0; } }
+  </style>
+</head>
+<body>
+  <header class="gnav">
+    <nav class="gnav-inner" aria-label="Main">
+      <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 13.2l2 2 3.8-4.2"/><path d="M8 2.8h8a2.2 2.2 0 0 1 2.2 2.2v14a2.2 2.2 0 0 1-2.2 2.2H8A2.2 2.2 0 0 1 5.8 19V5A2.2 2.2 0 0 1 8 2.8z"/></svg></span>SmartFix</a>
+      <div class="gnav-actions"><a class="btn btn-sm btn-soft" href="portal.html">My Repairs</a></div>
+    </nav>
+  </header>
+  <main class="book">
+    <div>
+      <h1>Book a repair.</h1>
+      <p class="muted t-subtitle" style="margin:10px 0 28px;font-weight:400">Tell us about your device. We’ll confirm your drop-off and begin with a full inspection.</p>
+      <form id="bookForm" novalidate>
+        <div class="card">
+          <div class="step-title"><span class="n">1</span>Your device</div>
+          <div class="form-grid">
+            <div class="field"><label for="brand">Brand</label><input class="input" id="brand" list="brands" required maxlength="60" placeholder="e.g. Apple"><datalist id="brands"><option>Apple</option><option>Samsung</option><option>Xiaomi</option><option>Oppo</option><option>Vivo</option><option>Infinix</option><option>Tecno</option><option>Realme</option><option>OnePlus</option><option>Google</option><option>Huawei</option><option>Nokia</option></datalist></div>
+            <div class="field"><label for="model">Model</label><input class="input" id="model" required maxlength="80" placeholder="e.g. iPhone 13"></div>
+            <div class="field"><label for="color">Colour <span class="muted">(optional)</span></label><input class="input" id="color" maxlength="40"></div>
+            <div class="field"><label for="imei">IMEI <span class="muted">(optional)</span></label><input class="input mono" id="imei" inputmode="numeric" maxlength="15" pattern="\d{15}" placeholder="Dial *#06# to see it"><span class="hint" id="imeiHint"></span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="step-title"><span class="n">2</span>What’s wrong?</div>
+          <div class="chips" id="issues" role="group" aria-label="Problem type"></div>
+          <div class="field" style="margin-top:18px"><label for="issue">Describe the problem</label><textarea class="textarea" id="issue" required maxlength="2000" placeholder="When did it start? What happens? Anything you’ve already tried?"></textarea></div>
+        </div>
+        <div class="card">
+          <div class="step-title"><span class="n">3</span>Drop-off</div>
+          <div class="form-grid">
+            <div class="field"><label for="date">Preferred date</label><input class="input" id="date" type="date" required></div>
+            <div class="field"><label for="phone">Contact number</label><input class="input" id="phone" type="tel" required minlength="7"></div>
+          </div>
+          <div class="form-error" role="alert" style="margin-top:12px"></div>
+          <button class="btn btn-lg btn-block" style="margin-top:8px">Request repair</button>
+        </div>
+      </form>
+      <div class="card done" id="done" hidden>
+        <div class="big-check"><svg class="icon"><use href="#i-check"/></svg></div>
+        <h2 class="t-title">Request received.</h2>
+        <p class="muted" style="margin-top:8px">We’ll contact you to confirm your drop-off. Once your device is checked in, you’ll get a Repair ID to track every stage.</p>
+        <div class="cta-row" style="display:flex;gap:12px;justify-content:center;margin-top:24px"><a class="btn" href="portal.html#bookings">View my requests</a><a class="btn btn-soft" href="index.html">Back to home</a></div>
+      </div>
+    </div>
+    <aside>
+      <div class="side-photo">
+        <img src="img/technician-800.webp" alt="Technician testing a circuit board with a multimeter" width="800" height="533">
+        <div class="p"><h3 class="t-title" style="font-size:24px">What happens next</h3>
+          <ul><li><svg class="icon"><use href="#i-checkCircle"/></svg>Free, photo-documented inspection</li><li><svg class="icon"><use href="#i-checkCircle"/></svg>Itemised estimate in your portal</li><li><svg class="icon"><use href="#i-checkCircle"/></svg>No work without your approval</li><li><svg class="icon"><use href="#i-checkCircle"/></svg>Live tracking until delivery</li></ul></div>
+      </div>
+    </aside>
+  </main>
+  <script type="module" src="js/book.js"></script>
+</body>
+</html>

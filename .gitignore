@@ -1,0 +1,8 @@
+node_modules/
+functions/node_modules/
+*.log
+.firebase/
+# Never commit service-account keys
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+.env

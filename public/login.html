@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in — SmartFix</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <main class="auth">
+    <aside class="auth-art">
+      <img src="img/hero-internals-1600.webp" srcset="img/hero-internals-800.webp 800w, img/hero-internals-1600.webp 1600w" sizes="55vw" alt="" aria-hidden="true">
+      <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 13.2l2 2 3.8-4.2"/><path d="M8 2.8h8a2.2 2.2 0 0 1 2.2 2.2v14a2.2 2.2 0 0 1-2.2 2.2H8A2.2 2.2 0 0 1 5.8 19V5A2.2 2.2 0 0 1 8 2.8z"/></svg></span>SmartFix</a>
+      <h2 class="t-headline">Every repair. Every update. One place.</h2>
+      <p>See inspection photos, approve estimates, track progress and keep every invoice — from any device.</p>
+    </aside>
+    <section class="auth-panel">
+      <div class="auth-box">
+        <a class="back-home" href="index.html"><svg class="icon"><use href="#i-chevronLeft"/></svg>SmartFix home</a>
+
+        <div data-mode="signin">
+          <h1>Sign in.</h1>
+          <p class="muted">Customers and staff use the same sign-in.</p>
+          <form id="signinForm" novalidate>
+            <div class="field"><label for="si-email">Email</label><input class="input" id="si-email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="si-pw">Password</label><div class="pw"><input class="input" id="si-pw" type="password" autocomplete="current-password" required><button type="button" data-toggle-pw>Show</button></div></div>
+            <div class="form-error" role="alert"></div>
+            <button class="btn btn-lg btn-block">Sign in</button>
+          </form>
+          <p class="auth-switch"><button type="button" data-go="reset">Forgot password?</button></p>
+          <p class="auth-switch">New to SmartFix? <button type="button" data-go="signup">Create your account</button></p>
+        </div>
+
+        <div data-mode="signup" hidden>
+          <h1>Create account.</h1>
+          <p class="muted">Track repairs, approve estimates and view invoices.</p>
+          <form id="signupForm" novalidate>
+            <div class="field"><label for="su-name">Full name</label><input class="input" id="su-name" autocomplete="name" required minlength="2"></div>
+            <div class="field"><label for="su-phone">Mobile number</label><input class="input" id="su-phone" type="tel" autocomplete="tel" required minlength="7" placeholder="+92 300 1234567"></div>
+            <div class="field"><label for="su-email">Email</label><input class="input" id="su-email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="su-pw">Password</label><div class="pw"><input class="input" id="su-pw" type="password" autocomplete="new-password" required minlength="8"><button type="button" data-toggle-pw>Show</button></div><span class="hint">At least 8 characters.</span></div>
+            <div class="form-error" role="alert"></div>
+            <button class="btn btn-lg btn-block">Create account</button>
+          </form>
+          <p class="auth-switch">Already have an account? <button type="button" data-go="signin">Sign in</button></p>
+        </div>
+
+        <div data-mode="reset" hidden>
+          <h1>Reset password.</h1>
+          <p class="muted">We’ll email you a secure link to choose a new password.</p>
+          <form id="resetForm" novalidate>
+            <div class="field"><label for="rs-email">Email</label><input class="input" id="rs-email" type="email" autocomplete="email" required></div>
+            <div class="form-error" role="alert"></div>
+            <button class="btn btn-lg btn-block">Send reset link</button>
+          </form>
+          <p class="auth-switch"><button type="button" data-go="signin">Back to sign in</button></p>
+        </div>
+
+        <div class="emu-note" id="emuNote" hidden></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard — SmartFix</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="app viz-root">
+  <div class="shell">
+    <aside class="side" id="side">
+      <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 13.2l2 2 3.8-4.2"/><path d="M8 2.8h8a2.2 2.2 0 0 1 2.2 2.2v14a2.2 2.2 0 0 1-2.2 2.2H8A2.2 2.2 0 0 1 5.8 19V5A2.2 2.2 0 0 1 8 2.8z"/></svg></span>SmartFix</a>
+      <nav class="side-nav" id="sideNav"></nav>
+      <div class="side-foot"><span class="avatar" id="meAvatar"></span><div class="who"><b id="meName">…</b><span id="meRole"></span></div><button class="icon-btn" id="logout" title="Sign out" aria-label="Sign out"><svg class="icon"><use href="#i-logout"/></svg></button></div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <main class="main">
+      <div class="topbar"><button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg class="icon"><use href="#i-menu"/></svg></button><div><h1 id="title">Dashboard</h1><div class="sub" id="subtitle"></div></div><div class="actions" id="actions"></div></div>
+      <div id="view">
+        <div class="grid g-4"><div class="kpi skel" style="height:140px;grid-column:span 2"></div><div class="kpi skel" style="height:140px"></div><div class="kpi skel" style="height:140px"></div></div>
+        <div class="grid g-main" style="margin-top:20px"><div class="card skel" style="height:340px"></div><div class="card skel" style="height:340px"></div></div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="js/admin/main.js"></script>
+</body>
+</html>

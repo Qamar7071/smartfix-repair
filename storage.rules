@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// SmartFix — Storage rules
+// Inspection photos live at repairs/{repairId}/{file}.
+// Staff can upload; the customer who owns the repair can view.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function role() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function isStaff() { return request.auth != null && role() in ['admin', 'technician']; }
+    function ownsRepair(repairId) {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/repairs/$(repairId)).data.customerUid == request.auth.uid;
+    }
+
+    match /repairs/{repairId}/{fileName} {
+      allow read: if isStaff() || ownsRepair(repairId);
+      allow create, update: if isStaff()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isStaff();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

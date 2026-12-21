@@ -1,0 +1,165 @@
+// Seeds the Firebase EMULATOR with demo accounts and realistic shop data.
+// Refuses to run against a real project. Use: npm run seed (with emulators running).
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
+import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
+
+if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+  console.error('Refusing to seed: emulator environment variables are not set.');
+  process.exit(1);
+}
+const projectId = process.env.GCLOUD_PROJECT || 'demo-smartfix';
+const bucketName = `${projectId}.appspot.com`;
+initializeApp({ projectId, storageBucket: bucketName });
+const auth = getAuth(); const db = getFirestore(); const bucket = getStorage().bucket();
+const PASSWORD = 'Demo@12345';
+const DAY = 864e5;
+const ago = (days, h = 10, m = 0) => { const d = new Date(Date.now() - days * DAY); d.setHours(h, m, 0, 0); return Timestamp.fromDate(d); };
+
+async function user(email, name, role, phone) {
+  let u;
+  try { u = await auth.getUserByEmail(email); } catch { u = await auth.createUser({ email, password: PASSWORD, displayName: name }); }
+  await db.doc(`users/${u.uid}`).set({ name, email, phone, role, active: true, createdAt: ago(200) });
+  return { uid: u.uid, name, email, phone };
+}
+
+console.log('Seeding emulator project', projectId);
+// Start from a clean slate (emulator-only endpoints).
+await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${projectId}/databases/(default)/documents`, { method: 'DELETE' });
+await fetch(`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/emulator/v1/projects/${projectId}/accounts`, { method: 'DELETE' });
+await bucket.deleteFiles({ prefix: 'repairs/' }).catch(() => {});
+const admin = await user('admin@smartfix.test', 'Hamza Raza', 'admin', '+92 300 5550101');
+const tech1 = await user('tech@smartfix.test', 'Bilal Ahmed', 'technician', '+92 300 5550102');
+const tech2 = await user('usman@smartfix.test', 'Usman Tariq', 'technician', '+92 300 5550103');
+const ayesha = await user('ayesha@example.com', 'Ayesha Khan', 'customer', '+92 321 4567890');
+const omar = await user('omar@example.com', 'Omar Farooq', 'customer', '+92 333 1234567');
+
+await db.doc('settings/shop').set({ shopName: 'SmartFix Repair Centre', address: 'Shop 14, Jinnah Avenue, Blue Area, Islamabad', phone: '+92 51 555 0100', email: 'hello@smartfix.test', currency: 'PKR', taxRate: 0, labourRate: 1500, lowStockDefault: 3, terms: 'All repairs carry a 90-day warranty on parts and labour. Liquid-damaged devices are repaired without warranty.' });
+
+const customers = {
+  ayesha: { id: ayesha.uid, uid: ayesha.uid, name: ayesha.name, phone: ayesha.phone, email: ayesha.email, address: 'F-7/2, Islamabad', source: 'self', createdAt: ago(120) },
+  omar: { id: omar.uid, uid: omar.uid, name: omar.name, phone: omar.phone, email: omar.email, address: 'Bahria Town, Rawalpindi', source: 'self', createdAt: ago(90) },
+  fatima: { id: 'walkin-fatima', uid: null, name: 'Fatima Noor', phone: '+92 345 7654321', email: 'fatima@example.com', address: 'G-11, Islamabad', source: 'shop', createdAt: ago(60) },
+  zain: { id: 'walkin-zain', uid: null, name: 'Zain Malik', phone: '+92 301 2223344', email: '', address: '', source: 'shop', createdAt: ago(150) },
+  hira: { id: 'walkin-hira', uid: null, name: 'Hira Siddiqui', phone: '+92 312 9988776', email: 'hira@example.com', address: 'DHA II, Islamabad', source: 'shop', createdAt: ago(200) },
+};
+for (const c of Object.values(customers)) { const { id, ...data } = c; await db.doc(`customers/${id}`).set(data); }
+
+const parts = [
+  ['iphone13-oled', 'iPhone 13 OLED display', 'DSP-IP13', 'Display', 'iPhone 13', 6, 2, 29000, 38500],
+  ['iphone11-lcd', 'iPhone 11 LCD display', 'DSP-IP11', 'Display', 'iPhone 11', 4, 2, 9500, 14500],
+  ['s22-amoled', 'Galaxy S22 AMOLED display', 'DSP-S22', 'Display', 'Galaxy S22', 1, 2, 32000, 42000],
+  ['iphone-bat-12', 'iPhone 12 battery', 'BAT-IP12', 'Battery', 'iPhone 12 / 12 Pro', 9, 3, 3800, 6500],
+  ['iphone-bat-13', 'iPhone 13 battery', 'BAT-IP13', 'Battery', 'iPhone 13', 5, 3, 4200, 7000],
+  ['redmi-port', 'Redmi Note 12 charging port board', 'CHG-RN12', 'Charging port', 'Redmi Note 12', 2, 3, 900, 2500],
+  ['usbc-port', 'USB-C charging flex (universal)', 'CHG-USBC', 'Charging port', 'Various', 12, 4, 450, 1500],
+  ['ip-cam-13', 'iPhone 13 rear camera module', 'CAM-IP13', 'Camera', 'iPhone 13', 0, 1, 11000, 16500],
+  ['backglass-13', 'iPhone 13 back glass', 'BCK-IP13', 'Back glass', 'iPhone 13', 7, 2, 1800, 4500],
+  ['speaker-a54', 'Galaxy A54 loudspeaker', 'SPK-A54', 'Speaker', 'Galaxy A54', 3, 2, 700, 2200],
+  ['adhesive', 'Display adhesive kit', 'CON-ADH', 'Consumables', 'Various', 40, 10, 150, 400],
+];
+const inv = {};
+for (const [id, name, sku, category, compatible, qty, minQty, purchasePrice, sellingPrice] of parts) {
+  inv[id] = { name, purchasePrice, sellingPrice };
+  await db.doc(`inventory/${id}`).set({ name, sku, category, compatible, qty, minQty, purchasePrice, sellingPrice, supplier: 'Hall Road Wholesale, Lahore', createdAt: ago(200), updatedAt: ago(5) });
+}
+
+// Inspection photos -> Storage emulator, with a download token like the client SDK produces.
+async function photo(repairId, file, caption) {
+  const buf = await sharp(readFileSync(`public/img/${file}-1600.webp`)).resize({ width: 1400 }).jpeg({ quality: 80 }).toBuffer();
+  const path = `repairs/${repairId}/${randomUUID().slice(0, 8)}.jpg`;
+  const token = randomUUID();
+  await bucket.file(path).save(buf, { contentType: 'image/jpeg', metadata: { metadata: { firebaseStorageDownloadTokens: token } } });
+  const host = process.env.FIREBASE_STORAGE_EMULATOR_HOST || '127.0.0.1:9199';
+  return { path, caption, url: `http://${host}/v0/b/${bucketName}/o/${encodeURIComponent(path)}?alt=media&token=${token}` };
+}
+
+const line = (id, qty = 1) => ({ partId: id, name: inv[id].name, qty, unitPrice: inv[id].sellingPrice, unitCost: inv[id].purchasePrice });
+function totals(r) {
+  const parts = r.parts.reduce((s, p) => s + p.qty * p.unitPrice, 0);
+  const labour = r.labourHours * r.labourRate;
+  const taxable = parts + labour - (r.discount || 0);
+  return { parts, labour, discount: r.discount || 0, taxRate: 0, tax: 0, total: taxable, partsCost: r.parts.reduce((s, p) => s + p.qty * (p.unitCost || 0), 0) };
+}
+const STAGES = ['inspection', 'estimate_sent', 'awaiting_approval', 'in_progress', 'completed', 'delivered'];
+const NOTES = { inspection: 'Device received for inspection', estimate_sent: 'Estimate sent to customer', awaiting_approval: 'Estimate opened by customer', in_progress: 'Estimate approved by customer', completed: 'Repair completed and quality-checked', delivered: 'Handed over to customer' };
+
+let invNo = 1; let n = 0;
+async function repair({ code, c, tech, device, issue, problems, parts: ps, hours, stage, startDaysAgo, photos = [], paid = 'full', rejected = false }) {
+  const ref = db.collection('repairs').doc();
+  const cust = customers[c];
+  const r = { parts: ps, labourHours: hours, labourRate: 1500, discount: 0 };
+  const t = totals(r);
+  const upto = rejected ? 2 : STAGES.indexOf(stage);
+  const timeline = [];
+  for (let i = 0; i <= upto; i++) timeline.push({ stage: STAGES[i], at: ago(Math.max(0, startDaysAgo - i * 0.6), 10 + i, 15 * i), note: NOTES[STAGES[i]], by: i === 2 || i === 3 ? cust.uid : admin.uid });
+  if (rejected) timeline.push({ stage: 'rejected', at: ago(Math.max(0, startDaysAgo - 2)), note: 'Estimate declined by customer: Too expensive for an older phone', by: cust.uid });
+  const status = rejected ? 'rejected' : stage;
+  const done = ['completed', 'delivered'].includes(status);
+  const images = [];
+  for (const [f, cap] of photos) images.push(await photo(ref.id, f, cap));
+  const amountPaid = done ? (paid === 'full' ? t.total : paid === 'part' ? Math.round(t.total / 2) : 0) : 0;
+  const doc = {
+    id: ref.id, code, status, customerId: cust.id, customerUid: cust.uid, customerName: cust.name, customerPhone: cust.phone, customerEmail: cust.email,
+    deviceId: null, device, issueReported: issue, accessories: '', technicianId: tech.uid, technicianName: tech.name,
+    problems, parts: ps, labourHours: hours, labourRate: 1500, discount: 0, taxRate: 0, totals: t, images, timeline,
+    amountPaid, paidInFull: amountPaid >= t.total, stockDeducted: done, createdBy: admin.uid,
+    createdAt: ago(startDaysAgo), updatedAt: timeline[timeline.length - 1].at,
+    ...(upto >= 1 ? { estimateSentAt: timeline[1].at } : {}),
+    ...(done ? { completedAt: timeline[4].at } : {}), ...(status === 'delivered' ? { deliveredAt: timeline[5].at } : {}),
+    ...(upto >= 3 && !rejected ? { approval: { decision: 'approved', at: timeline[3].at, note: '' } } : {}),
+    ...(rejected ? { approval: { decision: 'rejected', at: timeline[3].at, note: 'Too expensive for an older phone' } } : {}),
+  };
+  const dref = db.collection('devices').doc();
+  await dref.set({ ...device, customerId: cust.id, customerUid: cust.uid, createdAt: ago(startDaysAgo) });
+  doc.deviceId = dref.id;
+  if (done) {
+    const iref = db.collection('invoices').doc();
+    const number = `INV-${new Date().getFullYear()}-${String(invNo++).padStart(4, '0')}`;
+    const lines = ps.map((p) => ({ description: p.name, qty: p.qty, unitPrice: p.unitPrice, amount: p.qty * p.unitPrice }));
+    lines.push({ description: `Labour (${hours} h)`, qty: 1, unitPrice: t.labour, amount: t.labour });
+    await iref.set({ number, repairId: ref.id, repairCode: code, customerId: cust.id, customerUid: cust.uid, customerName: cust.name, customerPhone: cust.phone, customerEmail: cust.email, device, lines, totals: t, amountPaid, balance: t.total - amountPaid, issuedAt: timeline[4].at, issuedBy: admin.uid });
+    doc.invoiceId = iref.id; doc.invoiceNumber = number;
+    if (amountPaid) await db.collection('payments').add({ repairId: ref.id, repairCode: code, invoiceId: iref.id, invoiceNumber: number, customerId: cust.id, customerUid: cust.uid, customerName: cust.name, amount: amountPaid, method: ['cash', 'card', 'wallet', 'bank'][n++ % 4], note: '', receivedAt: timeline[timeline.length - 1].at, receivedBy: admin.uid });
+  }
+  await ref.set(doc);
+  await db.doc(`tracking/${code}`).set({ code, ownerUid: cust.uid, repairId: ref.id, device: { brand: device.brand, model: device.model, color: device.color || '' }, status, estimateTotal: t.total, estimateSentAt: doc.estimateSentAt || null, technicianName: tech.name, timeline: timeline.map(({ stage: s, at, note }) => ({ stage: s, at, note })), customerFirstName: cust.name.split(' ')[0], updatedAt: doc.updatedAt });
+  return ref.id;
+}
+
+const P = (title, severity, description) => ({ title, severity, description });
+const iphone13 = { brand: 'Apple', model: 'iPhone 13', color: 'Midnight', imei: '356938035643809' };
+await repair({ code: 'SR-7KQ2-M9TX', c: 'ayesha', tech: tech1, device: iphone13, issue: 'Dropped the phone, screen shattered and touch is unresponsive at the top.', problems: [P('Cracked display', 'critical', 'OLED panel shattered; touch dead in the upper third. Needs a full display assembly.'), P('Bent frame corner', 'minor', 'Top-left corner slightly bent — straightened during repair.')], parts: [line('iphone13-oled'), line('adhesive')], hours: 1.5, stage: 'awaiting_approval', startDaysAgo: 1, photos: [['cracked-screen', 'Front display damage'], ['hero-internals', 'Internal inspection']] });
+await repair({ code: 'SR-4HPX-2WDN', c: 'ayesha', tech: tech1, device: { brand: 'Apple', model: 'iPhone 12', color: 'Blue', imei: '353918101234561' }, issue: 'Battery drains by mid-day, phone shuts down at 20%.', problems: [P('Battery degraded', 'moderate', 'Battery health 71%. Replacing restores full-day battery life.')], parts: [line('iphone-bat-12')], hours: 0.75, stage: 'delivered', startDaysAgo: 75, photos: [['charging-port', 'Port and housing check']] });
+await repair({ code: 'SR-9MZC-6TRE', c: 'omar', tech: tech2, device: { brand: 'Samsung', model: 'Galaxy S22', color: 'Phantom Black', imei: '351756051523999' }, issue: 'Green line on the display after a fall.', problems: [P('Display panel damaged', 'critical', 'Vertical green line caused by a damaged AMOLED panel.')], parts: [line('s22-amoled'), line('adhesive')], hours: 1.5, stage: 'in_progress', startDaysAgo: 3, photos: [['phone-dark', 'Display under test pattern']] });
+await repair({ code: 'SR-2BVN-8KLA', c: 'omar', tech: tech1, device: { brand: 'Xiaomi', model: 'Redmi Note 12', color: 'Onyx Gray', imei: '' }, issue: 'Not charging unless the cable is held at an angle.', problems: [P('Charging port worn', 'moderate', 'Port contacts are loose; replacing the charging board.')], parts: [line('redmi-port')], hours: 1, stage: 'completed', startDaysAgo: 6, paid: 'none', photos: [['charging-port', 'Charging port close-up']] });
+await repair({ code: 'SR-5TQW-3JHM', c: 'fatima', tech: tech2, device: { brand: 'Apple', model: 'iPhone 11', color: 'White', imei: '' }, issue: 'Screen cracked.', problems: [P('Cracked LCD', 'critical', 'LCD cracked with ink bleed in the lower half.')], parts: [line('iphone11-lcd'), line('adhesive')], hours: 1, stage: 'inspection', startDaysAgo: 0.2, photos: [['cracked-screen', 'Display damage']] });
+await repair({ code: 'SR-8RDF-7PGY', c: 'zain', tech: tech1, device: { brand: 'Samsung', model: 'Galaxy A54', color: 'Lime', imei: '' }, issue: 'No sound from the speaker.', problems: [P('Loudspeaker failed', 'moderate', 'Speaker coil open-circuit.')], parts: [line('speaker-a54')], hours: 0.75, stage: 'delivered', startDaysAgo: 40 });
+await repair({ code: 'SR-3XNE-5UQB', c: 'hira', tech: tech2, device: { brand: 'Apple', model: 'iPhone 13', color: 'Pink', imei: '' }, issue: 'Back glass cracked.', problems: [P('Rear glass shattered', 'minor', 'Cosmetic damage; camera lens intact.')], parts: [line('backglass-13')], hours: 2, stage: 'delivered', startDaysAgo: 110, paid: 'full' });
+await repair({ code: 'SR-6WCK-9ZSD', c: 'hira', tech: tech1, device: { brand: 'Apple', model: 'iPhone 13', color: 'Pink', imei: '' }, issue: 'Battery health low.', problems: [P('Battery degraded', 'moderate', 'Battery health 76%.')], parts: [line('iphone-bat-13')], hours: 0.75, stage: 'delivered', startDaysAgo: 160 });
+await repair({ code: 'SR-QH4M-2NVT', c: 'zain', tech: tech2, device: { brand: 'Apple', model: 'iPhone 11', color: 'Black', imei: '' }, issue: 'Screen replacement.', problems: [P('Cracked LCD', 'critical', '')], parts: [line('iphone11-lcd')], hours: 1, stage: 'delivered', startDaysAgo: 140 });
+await repair({ code: 'SR-YB7S-4KRC', c: 'fatima', tech: tech1, device: { brand: 'Apple', model: 'iPhone 13', color: 'Midnight', imei: '' }, issue: 'Rear camera blurry.', problems: [P('Camera module faulty', 'moderate', 'Autofocus stuck.')], parts: [line('ip-cam-13')], hours: 1, stage: 'inspection', startDaysAgo: 30, rejected: true });
+await repair({ code: 'SR-CP8D-6FHW', c: 'omar', tech: tech2, device: { brand: 'Google', model: 'Pixel 7', color: 'Snow', imei: '' }, issue: 'USB-C port loose.', problems: [P('Charging flex worn', 'moderate', '')], parts: [line('usbc-port')], hours: 1, stage: 'delivered', startDaysAgo: 18 });
+await repair({ code: 'SR-MT2K-8QWE', c: 'ayesha', tech: tech1, device: { brand: 'Apple', model: 'iPhone 13', color: 'Starlight', imei: '' }, issue: 'Display replacement for family member.', problems: [P('Cracked display', 'critical', '')], parts: [line('iphone13-oled')], hours: 1.5, stage: 'delivered', startDaysAgo: 55 });
+
+// Operating expenses for the last 7 months
+for (let m = 0; m < 7; m++) {
+  const d = new Date(); d.setDate(3); d.setMonth(d.getMonth() - m);
+  const at = Timestamp.fromDate(d);
+  await db.collection('expenses').add({ category: 'Rent', description: 'Shop rent', amount: 45000, date: at, createdAt: at });
+  await db.collection('expenses').add({ category: 'Utilities', description: 'Electricity & internet', amount: 9000 + m * 700, date: at, createdAt: at });
+  if (m % 3 === 1) await db.collection('expenses').add({ category: 'Tools & equipment', description: 'Soldering tips & flux', amount: 6500, date: at, createdAt: at });
+}
+await db.doc('counters/invoices').set({ year: new Date().getFullYear(), next: invNo });
+
+await db.collection('bookings').add({ customerUid: ayesha.uid, customerName: ayesha.name, phone: ayesha.phone, email: ayesha.email, brand: 'Apple', model: 'iPad Air', color: 'Space Grey', imei: '', categories: ['Battery'], issue: 'Battery swelling, screen lifting slightly.', preferredDate: new Date(Date.now() + DAY).toISOString().slice(0, 10), status: 'pending', createdAt: ago(0.1) });
+
+console.log('✓ Seed complete');
+console.log(`  Admin       admin@smartfix.test   / ${PASSWORD}`);
+console.log(`  Technician  tech@smartfix.test    / ${PASSWORD}`);
+console.log(`  Customer    ayesha@example.com    / ${PASSWORD}`);
+process.exit(0);

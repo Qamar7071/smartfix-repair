@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Track Your Repair — SmartFix</title>
+  <meta name="description" content="Enter your Repair ID to see your device's live repair status and timeline.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    body { background: var(--grey-1); }
+    .track-hero { text-align: center; padding: clamp(56px, 8vw, 104px) 0 40px; }
+    .track-hero .lede { margin: 16px auto 0; max-width: 560px; color: var(--ink-3); font-size: 19px; }
+    .tbox { display: flex; gap: 8px; max-width: 560px; margin: 32px auto 0; padding: 6px; border-radius: 99px; background: #fff; box-shadow: var(--shadow-1), inset 0 0 0 1px var(--grey-2); }
+    .tbox:focus-within { box-shadow: 0 0 0 4px rgba(0,113,227,.15), inset 0 0 0 1px var(--blue); }
+    .tbox input { flex: 1; min-width: 0; border: 0; background: none; padding: 0 20px; font-size: 18px; font-family: var(--mono); letter-spacing: .03em; text-transform: uppercase; }
+    .tbox input::placeholder { font-family: var(--font); text-transform: none; letter-spacing: -0.01em; color: var(--ink-4); }
+    .tbox input:focus { outline: none; }
+    .result { max-width: 980px; margin: 0 auto 96px; }
+    .res-head { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; }
+    .res-icon { width: 72px; height: 72px; border-radius: 22px; background: linear-gradient(145deg, #1d1d1f, #424245); color: #fff; display: grid; place-items: center; }
+    .res-icon .icon { width: 34px; height: 34px; stroke-width: 1.4; }
+    .res-head h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -0.028em; }
+    .status-big { font-size: 15px; color: var(--ink-3); margin-top: 2px; }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--grey-2); border-radius: 18px; overflow: hidden; margin-top: 24px; }
+    .stat-row > div { background: #fff; padding: 18px 20px; }
+    .stat-row span { font-size: 13px; color: var(--ink-3); }
+    .stat-row b { display: block; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    @media (max-width: 640px) { .res-head { grid-template-columns: auto 1fr; } .res-head > :last-child { grid-column: 1 / -1; } .stat-row { grid-template-columns: 1fr; } }
+    .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--good); font-weight: 500; }
+    .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+    @keyframes pulse { 50% { opacity: .3; } }
+  </style>
+</head>
+<body>
+  <header class="gnav">
+    <nav class="gnav-inner" aria-label="Main">
+      <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 13.2l2 2 3.8-4.2"/><path d="M8 2.8h8a2.2 2.2 0 0 1 2.2 2.2v14a2.2 2.2 0 0 1-2.2 2.2H8A2.2 2.2 0 0 1 5.8 19V5A2.2 2.2 0 0 1 8 2.8z"/></svg></span>SmartFix</a>
+      <div class="gnav-actions"><a class="btn btn-sm btn-soft" href="login.html" data-auth-link>Sign in</a><a class="btn btn-sm" href="book.html">Book a Repair</a></div>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="track-hero">
+      <h1 class="t-display">Track your repair.</h1>
+      <p class="lede">Enter the Repair ID from your receipt or SMS. Status updates appear here the moment they happen.</p>
+      <form class="tbox" id="trackForm" role="search">
+        <label for="code" class="sr-only">Repair ID</label>
+        <input id="code" name="code" placeholder="Repair ID, e.g. SR-7KQ2-M9TX" autocomplete="off" spellcheck="false" required>
+        <button class="btn">Track</button>
+      </form>
+    </section>
+    <section class="result" id="result" aria-live="polite"></section>
+  </main>
+  <script type="module" src="js/track.js"></script>
+</body>
+</html>
