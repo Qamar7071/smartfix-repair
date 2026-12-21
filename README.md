@@ -45,15 +45,20 @@ Demo data is reset each time `npm start` runs. Stop with Ctrl+C.
 
 Tests (optional): `npx playwright install chromium` once, then with `npm start` running: `npm run test:e2e`.
 
-## Deploy to your Firebase project
-1. Create a project, enable **Email/Password** auth, **Firestore** and **Storage**.
-2. Paste your web config into `public/js/firebase-config.js` and your project id into `.firebaserc`.
-3. `npx firebase deploy --only hosting,firestore,storage`
-4. Sign up on the site, then make yourself admin (service-account key kept **outside** the project):
-   ```bash
-   GOOGLE_APPLICATION_CREDENTIALS=/secure/key.json node scripts/set-admin.js you@example.com
-   ```
-5. Optional (Blaze plan): `npx firebase deploy --only functions` — enables *Add staff* and *Give portal access* (creates logins server-side). Everything else works on the free Spark plan.
+## Deploy to your Firebase project (automatic with GitHub Actions)
+Every push to `main` deploys the site. One-time setup in Firebase Console (https://console.firebase.google.com):
+1. **Add project** (e.g. `smartfix-repair`).
+2. **Build → Authentication → Get started → Email/Password → Enable.**
+3. **Build → Firestore Database → Create database** (production mode).
+4. **Build → Storage → Get started** (may require the Blaze plan).
+5. **Project settings → Service accounts → Generate new private key** (downloads a JSON file).
+6. In Google Cloud **IAM** (https://console.cloud.google.com/iam-admin/iam), give the `firebase-adminsdk-…` account the roles **Firebase Admin** and **Service Usage Consumer**.
+7. In this GitHub repo: **Settings → Secrets and variables → Actions → New repository secret**, name `FIREBASE_SERVICE_ACCOUNT`, paste the whole JSON. Then delete the downloaded file.
+8. **Actions → Deploy to Firebase → Run workflow.** The site goes live at `https://<project-id>.web.app` (the web config is generated automatically).
+9. Sign up on the live site, then **Actions → Make admin → Run workflow** with your email — that account becomes the shopkeeper.
+
+Cloud Functions (*Add staff*, *Give portal access*) need the Blaze plan: run the deploy workflow with **Also deploy Cloud Functions** ticked.
+Manual alternative: put your config in `public/js/firebase-config.js`, set the project in `.firebaserc`, run `npx firebase deploy`.
 
 ## Security
 - `firestore.rules` / `storage.rules`: customers read only their own repairs, devices, invoices, payments and photos; they can only approve/decline their own estimate. Roles can't be self-assigned. Inventory, expenses and finance are admin-only. Tracking docs can be fetched by ID but never listed and contain no phone, email, IMEI or photos.

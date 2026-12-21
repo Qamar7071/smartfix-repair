@@ -1,0 +1,30 @@
+name: Make admin
+
+# Run from the Actions tab after signing up on the live site:
+# it gives that account the shopkeeper (admin) role.
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Email of the account to make admin"
+        required: true
+
+jobs:
+  make-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Promote account
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          EMAIL: ${{ inputs.email }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          export GOOGLE_CLOUD_PROJECT=$(jq -r .project_id "$RUNNER_TEMP/sa.json")
+          node scripts/set-admin.js "$EMAIL"
